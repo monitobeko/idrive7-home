@@ -1,0 +1,42 @@
+name: Test and publish CarPlay Home
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mgu-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/release.py --repo "$GITHUB_REPOSITORY"
+      - name: Publish version, then update the Store index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out/github
+          tag=$(node -p "const s=require('./catalog.json').components[0]; s.id+'@'+s.version")
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" -p "$tag.tgz" -O "$RUNNER_TEMP/previous.tgz"
+            cmp "$tag.tgz" "$RUNNER_TEMP/previous.tgz" || { echo "Bump the app version before changing the package"; exit 1; }
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "CarPlay Home ${tag#*@}" \
+              --notes "iDrive 7 parked test. Read the one-shot test and calibration instructions before enabling. No in-car verification yet." \
+              "$tag.tgz" mgu-store.json mb_carplay_home.png ../CarPlay-Home-*-USB.zip
+          fi
+          if gh release view catalog > /dev/null 2>&1; then
+            gh release upload catalog mb_carplay_home.png catalog.json --clobber
+          else
+            gh release create catalog --target "$GITHUB_SHA" --title "MGU Store catalog" \
+              --notes "Add $GITHUB_REPOSITORY in MGU Store and choose Releases." catalog.json mb_carplay_home.png
+          fi
