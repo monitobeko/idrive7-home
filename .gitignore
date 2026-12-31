@@ -1,0 +1,10 @@
+dist/
+out/
+__pycache__/
+*.pyc
+node_modules/
+oap-sdk/
+someip-interfaces*.json
+*.log
+*.zip
+.DS_Store
