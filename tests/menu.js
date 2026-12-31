@@ -40,6 +40,8 @@ class FakeApp extends EventEmitter {
             assert.ok(mapped);
             assert.deepStrictEqual(errors,[]);
             assert.ok(writes.STATUS && writes.RESULT && writes.INFO);
+            assert.ok(writes.LAST && writes.PREVIOUS);
+            assert.ok(spec.settings.find((s) => s.key === 'key').options.some((x) => x[0] === 'comHold'));
             spec.settings.forEach((s) => {
                 const name = 'SET_' + s.key.toUpperCase();
                 assert.ok(writes[name], name + ' missing initial value');
