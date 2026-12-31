@@ -6,7 +6,7 @@
  * MENU's own hold action firing on the way (holds.js). Once per hold. No car or kit code: the tests run it on a fake clock.
  */
 const HOLD_MS = 25000;
-const DOWN = ['TASTE_KURZ_GEDRUECKT', 'TASTE_LANG_GEDRUECKT'];
+const DOWN = ['TASTE_KURZ_GEDRUECKT', 'TASTE_LANG_GEDRUECKT', 1, 2];
 
 /** o: { setTimeout, clearTimeout, reset(), holdMs } */
 function createKeyReset(o) {

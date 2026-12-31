@@ -32,7 +32,7 @@ function available(s) {
 
 function background(bg) {
     const { signals, settings, log } = bg;
-    let cp, hmc, velocity, gear, player, sending = false;
+    let ccu, cp, hmc, velocity, gear, player, sending = false;
     let result = 'Test in Park before enabling', projectedId = 0;
     const note = (s) => { result = s; log.info(s); };
     const udp = sender((s) => note('Touch error: ' + s));
@@ -74,6 +74,15 @@ function background(bg) {
     const ctl = controller({
         get: (k) => settings.get(k), now: clock, later: setTimeout, cancel: clearTimeout,
         note, available: up, disable, verify, tap: hand.tap, lift: hand.lift, root,
+        readScreen: async () => {
+            const v = await hmc.proxy.getValue('currentGraphicalContext', 500);
+            return Number(v && v.visibleContext);
+        },
+        readButton: async (field) => {
+            if (!available(ccu)) return;
+            const v = await ccu.proxy.getValue('statusPushButtonsState', 150);
+            return v && v[field];
+        },
         project: () => call(cp, 'requestProjectedScreen', { url: '' }),
         native: () => call(cp, 'requestNativeScreen', { screenType: 'MAIN' }),
     });
@@ -82,7 +91,7 @@ function background(bg) {
     settings.onChange(() => ctl.stop('setting changed'));
     if (bg.app && bg.app.on) bg.app.on('shutdown', () => { ctl.stop(); udp.close(); });
     async function start() {
-        await signals.watch(CCU, '1', { statusPushButtonsState: ctl.buttons, statusRotaryEncoderState: ctl.knob }, log);
+        ccu = await signals.watch(CCU, '1', { statusPushButtonsState: ctl.buttons, statusRotaryEncoderState: ctl.knob }, log);
         hmc = await signals.watch(HMC, 'HMI_CID', {
             currentGraphicalContext: (v) => {
                 const id = Number(v && v.visibleContext) || 0;
@@ -109,7 +118,8 @@ function background(bg) {
         if (cp && cp.proxy) {
             await signals.on(cp.proxy, 'onScreenChange', (v) => {
                 const x = value(v, 'screenOwner');
-                set('owner', x === 0 || x === 'PROJECTED' ? 'PROJECTED' : 'NATIVE');
+                if (x === 0 || x === 'PROJECTED') set('owner', 'PROJECTED');
+                else if (x === 1 || x === 'NATIVE') set('owner', 'NATIVE');
             }, log).catch((e) => log.warn('Screen owner: ' + e));
         }
         player = await signals.watch(PLAYER, 'CarPlayMedia', {}, log);
@@ -134,11 +144,15 @@ mgu.run({
         let last = '';
         async function render() {
             const status = b.ctl.status(), result = b.result(), info = b.info();
-            if (last === status + result + info) return;
+            const rows = b.ctl.history();
+            const view = JSON.stringify([status, result, info, rows]);
+            if (last === view) return;
             await ui.text('STATUS', status);
             await ui.text('RESULT', result);
             await ui.text('INFO', info);
-            last = status + result + info;
+            await ui.text('LAST', rows[0] || 'No shortcut presses yet');
+            await ui.text('PREVIOUS', rows[1] || 'Previous press will appear here');
+            last = view;
         }
         ctx.loop('MAIN', 2, render);
         await render();
