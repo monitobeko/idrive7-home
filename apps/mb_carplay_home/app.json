@@ -1,0 +1,67 @@
+{
+  "id": "mb_carplay_home",
+  "title": "CarPlay Home",
+  "description": "Parked test for iDrive 7. Tap MENU in CarPlay for Home or Dashboard. Hold MENU to switch between iDrive and CarPlay. Includes a one-shot test, alternate controls and tap calibration. BMW may appear briefly. Check the target before enabling.",
+  "version": "0.1.0",
+  "autostart": true,
+  "license": "MIT",
+  "vendor": "monitobeko",
+  "repoLink": "github.com/monitobeko/idrive7-home",
+  "loggingId": "MBCH",
+  "iconGlyph": "CH",
+  "mguHmi": ["ID7"],
+  "signals": {
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "statusPushButtonsState": "rs",
+      "statusRotaryEncoderState": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_instances": "CarPlayManagerInst1",
+      "_methods": ["requestProjectedScreen", "requestNativeScreen"],
+      "_broadcasts": ["onScreenChange"],
+      "entryButtonSetup": "rs",
+      "projectedSpeechActive": "rs",
+      "projectedTelephonyActive": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmicontext.HMIContext": {
+      "_instances": "HMI_CID",
+      "currentGraphicalContext": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "Optional experimental CarPlayMedia ROOT test",
+      "_instances": "CarPlayMedia",
+      "_methods": ["sendButtonEvent"]
+    }
+  },
+  "screens": [{
+    "name": "MAIN", "kind": "menu", "title": "CarPlay Home  0.1.0", "settings": true,
+    "items": [
+      ["text", "STATUS", "Waiting for car signals"],
+      ["text", "RESULT", "Test in Park before enabling"],
+      ["text", "INFO", "Waiting for CarPlay"],
+      ["button", "BTN_TRY", "Open CarPlay and test once"],
+      ["button", "BTN_OPEN", "Open CarPlay only"],
+      ["button", "BTN_RESET", "Disable and reset"]
+    ]
+  }],
+  "settings": [
+    {"key":"enabled","type":"bool","label":"Enable button shortcuts in Park","default":false},
+    {"key":"key","type":"choice","label":"CarPlay Home shortcut","default":"menu",
+      "options":[["menu","Tap MENU"],["nav","Tap NAV"],["map","Tap MAP"],["com","Tap COM"],["media","Tap MEDIA"],["left","Tilt left for 2.2 seconds"],["none","No shortcut"]]},
+    {"key":"toggle","type":"bool","label":"Hold MENU to switch screens","default":true},
+    {"key":"hold","type":"number","label":"Hold MENU for","unit":"ms","steps":[400,500,600,700,800,1000],"default":500},
+    {"key":"method","type":"choice","label":"Home action","default":"tap",
+      "options":[["tap","Tap sidebar button"],["root","Experimental - media ROOT"],["trace","Observe buttons only"]]},
+    {"key":"side","type":"choice","label":"CarPlay sidebar","default":"left","options":[["left","Left"],["right","Right"]]},
+    {"key":"inset","type":"number","label":"Distance from side","unit":"px","steps":[30,40,50,60,70,80,90,100,110,120,130,140,150],"default":70},
+    {"key":"bottom","type":"number","label":"Distance from bottom","unit":"px","steps":[30,40,50,60,70,80,90,100,110,120,130,140,150],"default":60},
+    {"key":"settle","type":"number","label":"Wait after CarPlay opens","unit":"ms","steps":[300,500,700,1000,1500,2000],"default":700}
+  ]
+}

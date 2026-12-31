@@ -1,0 +1,7 @@
+CarPlay Home for iDrive 7
+Based on shakhid/idrive7-apps, commit 50413b4c56f10d23d7606d19db5e4302ba560597.
+Adapted from the MIT-licensed iDrive Buttons and iDrive Touchpad apps by shakhid.
+Controller mapping, reset, display touch frames, subscription handling and icon come from these apps.
+Touch research credited upstream to JustAnotherPU, Vizualyse and IterioDev.
+Includes MIT-licensed kit runtime by cauliflowermossgrape/idrive7-apps. See LICENSE and kit/fonts.
+Independent test software. Unaffiliated with BMW or Apple.
